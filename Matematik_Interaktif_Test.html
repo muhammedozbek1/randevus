@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>50 Soruluk Matematik Testi</title>
+<style>
+:root{color-scheme:light dark;--bg:#f3f5f8;--card:#fff;--text:#152033;--muted:#64748b;--line:#dbe2ea;--blue:#2459c5;--green:#168048;--red:#ba3540;--good:#eaf7ee;--bad:#fcecee}
+@media(prefers-color-scheme:dark){:root{--bg:#111827;--card:#1b2434;--text:#eef2f8;--muted:#a6b3c8;--line:#3a465b;--blue:#82a8ff;--green:#66d695;--red:#ff9099;--good:#143a28;--bad:#482630}}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif;margin:0}main{max-width:820px;margin:auto;padding:24px 16px}header{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}h1{font-size:24px;line-height:1.25;margin:0}h2{font-size:20px;margin:0 0 12px}small,.sub{color:var(--muted)}section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:16px}.meta,.controls,.stats{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.tag{color:var(--blue);font-weight:700;font-size:14px}.bar{height:7px;background:var(--line);border-radius:20px;overflow:hidden;margin:13px 0 8px}.bar>div{height:100%;background:var(--blue);transition:width .2s}.question{white-space:pre-line;font-size:19px;font-weight:550;margin:22px 0 18px}.options{display:grid;gap:9px}.choice{display:flex;align-items:center;text-align:left;gap:12px;width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font:inherit;cursor:pointer;min-height:50px}.letter{font-weight:800;border:1px solid var(--line);border-radius:8px;width:30px;height:30px;display:grid;place-items:center;flex:none}.choice:hover:not(:disabled){border-color:var(--blue)}.choice:disabled{cursor:default;opacity:1}.choice.correct{background:var(--good);border-color:var(--green);color:var(--green)}.choice.incorrect{background:var(--bad);border-color:var(--red);color:var(--red)}.state{margin-left:auto;font-size:13px;font-weight:700}.feedback{border-left:4px solid var(--green);background:var(--good);padding:13px 16px;border-radius:7px;margin-top:16px}.feedback.bad{background:var(--bad);border-color:var(--red)}.feedback h3{margin:0 0 4px;font-size:16px}.controls{margin-top:20px}button,select{font:inherit;border-radius:9px;padding:10px 13px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer}button.primary{background:var(--blue);color:var(--card);border-color:var(--blue);font-weight:700}button:disabled{opacity:.45;cursor:default}button:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}.counts{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:15px 0}.count{background:var(--bg);text-align:center;padding:12px 5px;border-radius:10px}.count b{display:block;font-size:24px}.goodtext{color:var(--green)}.badtext{color:var(--red)}.nav-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}.nav-grid button{font-size:13px;min-width:0;padding:8px 0}.nav-grid button.current{outline:2px solid var(--blue)}.nav-grid button.done-good{background:var(--good);color:var(--green)}.nav-grid button.done-bad{background:var(--bad);color:var(--red)}.note{font-size:13px;color:var(--muted)}.topicrow{display:flex;justify-content:space-between;margin-top:12px}.topicbar{height:6px;background:var(--line);border-radius:10px;overflow:hidden}.topicbar div{height:100%;background:var(--green)}[hidden]{display:none!important}@media(max-width:480px){main{padding:12px 10px}section{padding:16px}.nav-grid{grid-template-columns:repeat(5,1fr)}.controls button{flex:1}.question{font-size:17px}}
+</style></head>
+<body><main>
+<header><div><h1>Matematik denemesi</h1><div class="sub">50 soru · 5 konu · anında cevap kontrolü</div></div><button id="reset">Yeniden başlat</button></header>
+<section id="exam">
+<div class="meta"><span class="tag" id="topic"></span><small id="position"></small></div><div class="bar"><div id="progress"></div></div>
+<div class="meta"><small id="answered"></small><small id="score"></small></div>
+<div class="question" id="question"></div><div id="uncertain" class="note" hidden>Bu soru fotoğraftaki işaretler tam okunamadığından puanlama dışıdır.</div>
+<div id="options" class="options"></div><div id="feedback" class="feedback" aria-live="polite" hidden></div>
+<div class="controls"><button id="prev">← Önceki</button><button id="next" class="primary">Sonraki →</button><button id="finish">Sonuçları gör</button></div>
+</section>
+<section id="results" hidden><h2>Test sonucu</h2><div class="counts"><div class="count"><b id="right" class="goodtext"></b>Doğru</div><div class="count"><b id="wrong" class="badtext"></b>Yanlış</div><div class="count"><b id="blank"></b>Boş</div></div><div id="topicscores"></div><div class="controls"><button id="back">Teste geri dön</button><button id="retry" class="primary">Yeniden çöz</button></div></section>
+<section><h2>Soru seç</h2><div id="nav" class="nav-grid"></div><p class="note">Yeşil: doğru · Kırmızı: yanlış · Renksiz: boş. Seçenek işaretlendiğinde cevap kilitlenir. Üç bulanık soru puanlanmaz.</p></section>
+</main>
+<script>
+const topics=['Ardışık Sayılar','Asal Sayılar','Üslü Sayılar','Sayı Kümeleri','Tek ve Çift Sayılar'];
+const Q=[
+["(60 + 64 + 68 + … + 180) / (20 + 21 + 22 + … + 60) kesrinin değeri kaçtır?",["93/41","4","3","2","93/82"],0,"Pay 3720, payda 1640'tır. Sadeleştirirsek 93/41."],
+["(n + (n+2) + (n+4) + … + 3n) / (1 + 2 + 3 + … + n) kesrinin değeri hangisine eşittir?",["3","4","n","n²","3n"],1,"Pay 2n(n+1), payda n(n+1)/2 olduğundan oran 4'tür."],
+["10 − 11 + 12 − 13 + … + 88 − 89 + 90 işleminin sonucu kaçtır?",["50","40","10","−20","−40"],0,"40 tane −1 ve son terim 90: 90 − 40 = 50."],
+["1 + 2 − 3 + 4 + 5 − 6 + … + 58 + 59 − 60 toplamı kaçtır?",["570","567","564","561","558"],0,"Üçerli grupların toplamları 0, 3, 6, …, 57 olup toplamları 570'tir."],
+["n bir sayma sayısı olmak üzere 2n + 1 + 2n + 3 + 2n + 5 + … + 4n − 1 toplamı aşağıdakilerden hangisidir?",["3n² + 2n + 1","6n²","5n²","4n²","3n²"],4,"n terimin ortalaması 3n olduğundan toplam 3n²."],
+["2·5 + 3·7 + 4·9 + 5·11 + … + 21·43 ifadesinde toplanan her terimin birinci çarpanı 2'şer azaltılırsa toplam kaç azalır?",["960","950","940","900","840"],0,"Azalma 2·(5+7+…+43) = 960."],
+["x = 1·2 + 2·3 + 3·4 + 4·5 + … + 10·11. Her terimin birinci çarpanı 2 katına, ikinci çarpanı da 3 katına çıkarılırsa toplam ne kadar artar?",["6x","2x","3x","4x","5x"],4,"Yeni toplam 6x, artış 6x − x = 5x."],
+["A = 1·2 + 2·3 + 3·4 + … + 20·21 ve B = 4·10 + 8·15 + 12·20 + … + 80·105 olduğuna göre B'nin değeri A'nın değerinin kaç katıdır?",["4","20","24","25","125"],1,"B'nin her terimi A'nın karşılık gelen teriminin 20 katıdır."],
+["1'den n'ye kadar olan ardışık tam sayıların toplamı A'dır. 12'den 2n'ye kadar olan ardışık çift sayıların toplamı B'dir. A + B = 600 olduğuna göre A hangisine eşittir?",["180","210","270","330","360"],1,"A=n(n+1)/2, B=n(n+1)−30. n=20, A=210."],
+["4n + 1 tane ardışık çift sayının toplamı, bu sayılardan en küçüğünün 4n katına eşittir. Buna göre ortanca sayının n cinsinden değeri hangisidir?",["4n","4n²","16n","16n²","−16n²"],4,"Ortanca m ise (4n+1)m=4n(m−4n), yani m=−16n²."],
+["1'den ve kendisinden başka pozitif böleni olmayan 1'den büyük doğal sayılara ne denir?",["Ardışık","Bileşik","Sayma sayısı","Mükemmel","Asal"],4,"Asal sayıların yalnızca iki pozitif böleni vardır."],
+["1'den büyük ve asal olmayan doğal sayılara ne denir?",["İndirgenemez","Mükemmel","Çift","Basit","Bileşik"],4,"Bu sayılara bileşik sayı denir."],
+["Aşağıdaki sayılardan hangisi ne asaldır ne de bileşiktir?",["6","5","4","2","1"],4,"1 ne asal ne de bileşiktir."],
+["En küçük asal sayı ile en küçük bileşik sayının toplamı kaçtır?",["6","5","4","3","2"],0,"2 + 4 = 6."],
+["Çift olan asal sayı adediyle tek olan bileşik rakam adedinin toplamı kaçtır?",["2","3","4","5","6"],0,"Çift asal 2, tek bileşik rakam 9'dur. 1+1=2."],
+["2, 11, 91, 101, 1001, 100001, 10000001 sayılarından kaç tanesi asaldır?",["2","3","4","5","6"],1,"2, 11 ve 101 asaldır."],
+["−17, 1001, 3!, 6! + 1, 9! + 7, 13! − 7 sayılarından asal olanlarının adedi kaçtır?",["0","1","2","3","4"],0,"Hiçbiri asal değildir."],
+["Aralarında 2 fark bulunan asal sayılara ikiz asal sayılar denir. İki tane ikizi bulunan asal sayı hangisidir?",["73","57","11","7","5"],4,"3, 5 ve 7 asal olduğundan 5'in iki ikizi vardır."],
+["Toplanınca 43 bulunan iki asal sayıdan küçüğü büyüğünden çıkarılınca kaç bulunur?",["41","39","14","12","7"],1,"Asallar 2 ve 41'dir. 41 − 2 = 39."],
+["Toplamları 109 olan iki asal sayının çarpımı aşağıdakilerden hangisidir?",["1529","781","516","289","214"],4,"2 × 107 = 214."],
+["a = 1 ve b = −2 için a − b^(a−b) ifadesi kaça eşittir?",["27","9","3","1","−1"],1,"1 − (−2)³ = 9."],
+["2ᵐ = 32 ve 5ⁿ = 125 olduğuna göre (m+n)/n oranı kaça eşittir?",["12","8/3","12/7","11/8","1/2"],1,"m=5, n=3, dolayısıyla 8/3."],
+["x ve y birer pozitif tam sayıdır. xʸ + xʸ + xʸ + xʸ = 28 olduğuna göre x + y toplamının sonucu kaç olur?",["2","4","6","8","12"],3,"xʸ=7; x=7, y=1."],
+["2ᵐ + 2^(m+1) + 2^(m+2) = 28 eşitliğini sağlayan m değeri kaçtır?",["2","3","4","5","6"],0,"2ᵐ·7=28, dolayısıyla m=2."],
+["2^(x+10) + 2^(x+8) − 2^(x+7) = 72 olduğuna göre 3x − 5 kaçtır?",["−17","−7","−4","4","7"],0,"2^(x+7)·9=72, x=−4. Sonuç −17."],
+["5ˣ + 5^(x−1) + 5^(x+1) = 62 olduğuna göre 5^(x−1) ifadesinin değeri kaç olur?",["10","5","4","2","1"],3,"5^(x−1)·31=62."],
+["2^(x+2) − 2·2ˣ + 2ˣ = 24 eşitliğini sağlayan x kaçtır?",["3","4","5","6","7"],0,"3·2ˣ=24; x=3."],
+["(3^(n+15) + 3^(n+13)) / (3^(n+13) − 3^(n+12)) kesrinin eşiti kaçtır?",["15","16","20","25","30"],0,"3^(n+12) sadeleştirildiğinde 30/2=15."],
+["(13⁴⁵ + 13⁵⁰ + 13⁵⁵) / (13³⁵ + 13⁴⁰ + 13⁴⁵) işleminin sonucu kaça eşittir?",["13","13⁵","13¹⁰","13¹⁵","13²⁰"],2,"Paydaki terimler paydadakilerin 13¹⁰ katıdır."],
+["(4^(x+2) − 4^(x−1)) / 4^(x−1) işleminin sonucu kaç olur?",["140","98","64","63","48"],3,"4³ − 1 = 63."],
+["Rasyonel, tam, doğal, karmaşık ve reel sayı kümelerinin bilinen gösterimleri hangi şıkta doğru sırada verilmiştir?",["Q, Z, N, C, R","R, N, Z, C, Q","R, Z, N, C, Q","Q, C, N, Z, R","R, N, Z, C, Q"],0,"Doğru sıralama Q, Z, N, C, R."],
+["Reel sayılar kümesinde olup da rasyonel sayılar kümesinde olmayan sayılar hangileridir?",["Doğal sayılar","İrrasyonel sayılar","Negatif sayılar","Tam sayılar","Asal sayılar"],1,"Reel fakat rasyonel olmayan sayılar irrasyoneldir."],
+["Pozitif tam sayılar ile sayma sayılarının farkı nedir?",["{0}","{1}","{−1}","Z⁻","∅"],4,"Bu iki küme eşittir, fark boş kümedir."],
+["−3 sayısı N, Z, Q, R, C kümelerinin kaç tanesinin elemanıdır?",["0","1","2","3","4"],4,"Z, Q, R ve C'nin elemanıdır."],
+["Z tam sayılar, Q rasyonel sayılar ve R reel sayılar kümesidir. Hangisi irrasyonel sayılar kümesini gösterir?",["Q − Z","Q ∩ Z","R − Q","R ∩ Q","Q − R"],2,"İrrasyonel sayılar R − Q'dur."],
+["Aşağıdaki bilgilerden hangisi doğrudur?",["Sayma sayıları kümesi, doğal sayılar kümesini kapsar.","Rasyonel sayılar kümesi, tam sayılar kümesinin alt kümesidir.","3 sayısı bir karmaşık sayıdır.","3 sayısı irrasyoneldir.","Reel sayılar kümesi tüm sayı kümelerini kapsar."],2,"Her reel sayı aynı zamanda karmaşık sayıdır."],
+["{0, −1, √2, (−2)³, ∛−7, 2/3, %20, 4/0, √−9} sayılarının kaç tanesi gerçeldir?",["10","9","8","7","6"],3,"4/0 tanımsız, √−9 reel değildir."],
+["Tam sayı olmayan rasyonel sayıların kümesi aşağıdaki kümelerden hangisine eşittir?",["C − Q′","Q − Z","Q′ − R","Q′ − Z","R − Z"],1,"Rasyonel sayılardan tam sayılar çıkarılır."],
+["N⁺, N, Z, Q, R, C kümelerinin beşinin elemanı olup birinin elemanı olmayan sayı aşağıdakilerden hangisidir?",["−1","2i","1","π","0"],4,"0 yalnızca N⁺ kümesinin dışında kalır."],
+["Herhangi iki elemanı arasında sonsuz sayıda elemanı olan kümelere yoğun küme denir. Aşağıdaki kümelerden hangisi yoğundur?",["{0, 1, 2}","N","Q","Z","N⁺"],2,"İki farklı rasyonel sayı arasında sonsuz rasyonel sayı vardır."],
+["n bir tam sayı olmak üzere aşağıdakilerden hangisi daima tek sayıdır?",["(7n)!","4n − 5","9ⁿ + 1","3n − 2","4ⁿ + 2ⁿ"],1,"4n çift; çift sayıdan 5 çıkarılırsa tek olur."],
+["n bir pozitif tam sayı olduğuna göre aşağıdakilerden hangisi daima bir çift sayıdır?",["n! + n + 1","2ⁿ + 3ⁿ + 1","n⁶ − n³ − 1","(n+1)! + n! + 1","n⁶ + n⁴ + 1"],1,"Çift + tek + tek = çift."],
+["a ve b birer tam sayı olup c çift doğal sayıdır. a + c = 2b olduğuna göre 2ᵃ + a², ab + b, a³ + 17!, c! + 2, ½ac ifadelerinden kaç tanesi daima çifttir?",["0","1","2","3","4"],1,"Kaynak cevap anahtarında B verilmiştir. Fotoğraftaki küçük işaretleri kontrol et.",true],
+["T₁ ve T₂ birer tek sayı, C₁ ve C₂ de sıfırdan farklı birer çift sayı olsun. C₁/C₂, C₂/T₁, T₁/C₁, T₁/T₂, 2C₁/C₂ ifadelerinden kaç tanesi daima çift veya daima tektir?",["0","1","2","3","4"],0,"Bölme işlemlerinin sonuçları her zaman tam sayı olmak zorunda değildir.",true],
+["n bir doğal sayıdır. x = 4n + 3 ve y = x + 1 olduğuna göre aşağıdakilerden hangisi çift sayıdır?",["y^(x+1) + 1","x − 2y + 5","2y² − 1","3x + y","x² + y²"],1,"x tek, y çift. x−2y+5 çifttir."],
+["x, y, z sıfırdan farklı tam sayılar olmak üzere x = 4y + 1, y = x − 4, z = x + y olduğuna göre aşağıdakilerden hangisi çift sayıdır?",["x","z − 2","z + 3","x + 2","y"],1,"x ve y tek, z çifttir."],
+["a tek ve b çift sayı olmak üzere aşağıdakilerden kaç tanesi daima doğrudur?\nI. 3a² + 4b³ tek sayıdır.\nII. 2ᵃ + 3ᵇ tek sayıdır.\nIII. 2a³ çift sayıdır.\nIV. bᵃ + b çift sayıdır.\nV. a² + 2ab + b² tek sayıdır.",["0","1","2","3","5"],2,"Kaynakta C verilmiştir. Fotoğraftaki küçük üsler net olmadığından özgün soruyla karşılaştır.",true],
+["a, b, c ∈ Z olmak üzere 3a + 4b = 5(a − c) olduğuna göre aşağıdakilerden hangisi daima doğru bir önermedir?",["a ve b tek, c çift sayılardır.","a ve b tek sayılardır.","a tek, b ve c çift sayılardır.","c çift sayıdır.","a ve c tek, b çift sayılardır."],3,"5c=2a−4b olduğundan c çifttir."],
+["a, b ve c tam sayılardır. (a·b + 9)/2010 = 3c olduğuna göre daima doğru olan seçenek hangisidir?",["c tek sayıdır.","c çift sayıdır.","a çift sayıdır.","b çift sayıdır.","a ve b tek sayıdır."],4,"ab+9 çift olduğundan ab tek; her iki çarpan da tektir."],
+["a, b ve c pozitif tam sayılardır. (3a + 5)^(a+c) çift sayı, bc + 4 tek sayı olduğuna göre aşağıdakilerden hangisi daima çift sayıdır?",["a² + b² + c²","ab² + c³","abc","a³ + 2bc","3abc + 2"],1,"a, b ve c tek. ab²+c³ = tek + tek = çift."]
+];
+const $=id=>document.getElementById(id), letters='ABCDE';
+let current=0, answers=Array(Q.length).fill(null);
+function score(){let correct=0,wrong=0,blank=0;Q.forEach((q,i)=>{if(q[4])return;if(answers[i]===null)blank++;else if(answers[i]===q[2])correct++;else wrong++});return {correct,wrong,blank}}
+function go(i){current=i;$('results').hidden=true;$('exam').hidden=false;render()}
+function render(){
+const q=Q[current],chosen=answers[current],locked=chosen!==null,s=score(),count=answers.filter(a=>a!==null).length;
+$('topic').textContent=topics[Math.floor(current/10)];$('position').textContent='Soru '+(current+1)+' / '+Q.length;$('progress').style.width=(100*count/Q.length)+'%';$('answered').textContent=count+' cevaplandı · '+(Q.length-count)+' boş';$('score').textContent=s.correct+' doğru · '+s.wrong+' yanlış';
+$('question').textContent=q[0];$('uncertain').hidden=!q[4];$('options').replaceChildren();
+q[1].forEach((v,j)=>{const b=document.createElement('button');b.type='button';b.className='choice';const l=document.createElement('span');l.className='letter';l.textContent=letters[j];const t=document.createElement('span');t.textContent=v;b.append(l,t);if(locked){b.disabled=true;if(j===q[2]||j===chosen){const badge=document.createElement('span');badge.className='state';badge.textContent=j===q[2]?(q[4]?'Kaynak cevabı':'✓ Doğru cevap'):'✕ Yanlış';b.classList.add(j===q[2]?'correct':'incorrect');b.append(badge)}}b.addEventListener('click',()=>{answers[current]=j;render()});$('options').append(b)});
+const f=$('feedback');f.hidden=!locked;if(locked){f.className='feedback'+(chosen!==q[2]?' bad':'');f.replaceChildren();const h=document.createElement('h3');h.textContent=q[4]?'Kaynakta verilen cevap: '+letters[q[2]]:(chosen===q[2]?'Doğru!':'Yanlış. Doğru cevap: '+letters[q[2]]+') '+q[1][q[2]]);const p=document.createElement('div');p.textContent=q[3];f.append(h,p)}
+$('prev').disabled=current===0;$('next').textContent=current===Q.length-1?'Sonuçları gör →':'Sonraki →';drawNav();
+}
+function drawNav(){$('nav').replaceChildren();Q.forEach((q,i)=>{const b=document.createElement('button');b.textContent=i+1;b.setAttribute('aria-label','Soru '+(i+1));if(i===current)b.classList.add('current');if(answers[i]!==null&&!q[4])b.classList.add(answers[i]===q[2]?'done-good':'done-bad');b.onclick=()=>go(i);$('nav').append(b)})}
+function finish(){const s=score();$('exam').hidden=true;$('results').hidden=false;$('right').textContent=s.correct;$('wrong').textContent=s.wrong;$('blank').textContent=s.blank;$('topicscores').replaceChildren();topics.forEach((name,i)=>{const sub=Q.slice(i*10,i*10+10),n=sub.filter(q=>!q[4]).length,c=sub.filter((q,j)=>!q[4]&&answers[i*10+j]===q[2]).length;const row=document.createElement('div');row.className='topicrow';const a=document.createElement('span'),b=document.createElement('b');a.textContent=name;b.textContent=c+'/'+n;row.append(a,b);const bar=document.createElement('div');bar.className='topicbar';const fill=document.createElement('div');fill.style.width=100*c/n+'%';bar.append(fill);$('topicscores').append(row,bar)})}
+function reset(){if(answers.some(a=>a!==null)&&!confirm('Tüm cevapları silip baştan başlamak istiyor musun?'))return;answers=Array(Q.length).fill(null);go(0)}
+$('prev').onclick=()=>go(current-1);$('next').onclick=()=>current===Q.length-1?finish():go(current+1);$('finish').onclick=finish;$('back').onclick=()=>go(current);$('retry').onclick=reset;$('reset').onclick=reset;render();
+</script></body></html>
+
